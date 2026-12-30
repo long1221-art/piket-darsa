@@ -117,5 +117,9 @@ else{const x=$('box');if(b.id==='exp')x.value=JSON.stringify(S);
 if(b.id==='txt')x.value=S.h.filter(e=>e.d>=today).map(e=>nice(e.d)+'\n'+Object.keys(G).map(g=>G[g][0]+': '+e.p[g].join(', ')).join('\n')).join('\n\n');
 if(b.id==='imp'){try{const v=JSON.parse(x.value);if(!v.h||!v.m.pos||!v.m.wc||!v.m.bersih)throw 0;S=v;save();draw();$('msg').textContent='Data dipulihkan.'}catch(e){$('msg').textContent='Isi kotak bukan data cadangan yang benar.'}}else x.select();return}
 save();draw()});
+/* Data santri MA: dimasukkan sekali, juga ke browser yang sudah punya data */
+const MA={1:["Afkar Aulia", "Afzalul Zikri", "Afzalul Alrasyi", "Farhan Ramadhan", "Hanif Azzahani", "Haikal Akbar", "Kaisal Kiram", "Khairul Hazwan", "Liwaul Hamdi", "Muhammad Irsyad", "Muhammad Saibil", "Muhammad Hasbi Wahyu", "Muhammad Azis", "M Albar Gabita", "Raja Baizarus Aman", "Rizalul Azkia", "Safir Mubaraq", "Safwandi", "Syifral Malasy", "Muhammad Fahril Ibnu Zikri"],
+2:["Alfin Assidiqi", "Arsal Azzaki", "Asyiy Syauqas Rahmatillah", "Azakar Mudaris", "Dhul Ifkar Yusuf", "Hafifuddin", "Khalis Afdi", "Khiar Tsaqif", "M. Bilal Fattan", "Miral Azizi", "Muhammad", "Muhammad Aidil (Juli)", "Muhammad Aldi Fitrah", "Muhammad Faizi", "Muhammad Farhan", "Muhammad Hafidh Akbar", "Muhammad Ikram", "Muhammad Syaidil", "Nauval", "Rafasya Adila", "Riski Muhammad Alif", "Saffaraz Jahvi", "Syeikh Sulthan", "Ulil Haqqi", "Waliyuddin", "Zulfikri", "M.Fadhil Ar-rafi", "M. Arfi Harahap", "Azraf"]};
+if(!S.ma){const off=new Set(S.m.pos.filter(x=>x.a).map(x=>x.n));S.m.pos=[1,2].flatMap(k=>MA[k].map(n=>({n,a:off.has(n),k})));shuffle(S.m.pos);S.ma=1;rebuildPos();save()}
 $('start').value=today;$('msg').onclick=()=>$('msg').textContent='';draw();tab('jadwal');
 </script></body></html>
