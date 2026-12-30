@@ -28,18 +28,19 @@ ul{list-style:none;padding:0}li{display:flex;gap:8px;align-items:center;padding:
 textarea{width:100%;box-sizing:border-box}.off{color:var(--mut);text-decoration:line-through}.warn{border:2px dashed var(--gold);margin-top:10px}
 #msg{position:fixed;left:14px;right:14px;bottom:calc(14px + env(safe-area-inset-bottom,0px));max-width:600px;margin:auto;background:var(--board);color:#fff;padding:12px 16px;border-radius:10px;cursor:pointer}#msg:empty{display:none}
 [hidden]{display:none}
+.kunci main{display:none}#login{display:none;max-width:360px;margin:12vh auto;padding:0 14px;text-align:center}.kunci #login{display:block}#login input,#login button{width:100%;box-sizing:border-box;margin-top:10px}
 .file{display:inline-block;cursor:pointer;background:var(--gold);color:#132a20;font-weight:700;border-radius:8px;padding:9px 13px;margin:6px 0}
 </style>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
-<script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js"></script></head><body><main>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js"></script></head><body class="kunci"><div id="login"><h1>Piket Darsa</h1><input type="password" id="sandi" placeholder="Sandi pengurus" aria-label="Sandi pengurus"><button class="go" id="masuk">Masuk</button><button id="unggah" hidden>Unggah data perangkat ini</button><p id="ket" role="status"></p></div><main>
 <header><h1>Piket Darsa</h1><div>Lihat siapa yang piket, ganti yang berhalangan.</div></header>
 <nav><button data-tab="jadwal">📅 Jadwal</button><button data-tab="anggota">👥 Anggota</button><button data-tab="data">💾 Bagikan</button></nav>
 <section id="jadwal"><div id="now"></div>
 <h2>Buat jadwal</h2><div class="box row"><label>Mulai tanggal<br><input type="date" id="start"></label><label>Berapa hari<br><input type="number" id="days" value="7" min="1" max="60" style="width:80px"></label><button class="go" id="make">Buat jadwal</button></div>
 <h2>Hari berikutnya</h2><div id="sched"></div><div class="row"><button id="wipe">Hapus jadwal mulai hari ini</button></div></section>
 <section id="anggota" hidden><p>Tekan <b>Berhalangan</b> jika ada yang sakit atau pulang. Tekan <b>Sudah kembali</b> agar dia didahulukan.</p><button id="undo" hidden>Batalkan impor terakhir</button><div id="mem"></div></section>
-<section id="data" hidden><p>Salin teks jadwal ke WhatsApp, atau simpan cadangan data untuk pindah perangkat.</p><div class="row"><button class="go" id="txt">Teks jadwal</button><button id="exp">Buat cadangan</button><button id="imp">Pulihkan cadangan</button></div><textarea id="box" rows="10" aria-label="Kotak salin dan cadangan"></textarea></section>
+<section id="data" hidden><p>Salin teks jadwal ke WhatsApp, atau simpan cadangan data untuk pindah perangkat.</p><div class="row"><button class="go" id="txt">Teks jadwal</button><button id="exp">Buat cadangan</button><button id="imp">Pulihkan cadangan</button><button id="keluar">Keluar</button></div><textarea id="box" rows="10" aria-label="Kotak salin dan cadangan"></textarea></section>
 <p id="msg" role="status"></p>
 </main><script>
 const G={pos:['Piket Pos',2,'Kelas 1 & 2 MA'],wc:['Piket WC',2,'Kelas 3 MTs'],bersih:['Kebersihan',3,'Kelas 2 MTs']};
@@ -49,7 +50,7 @@ wc:list('Ahmad Zaki Al Abrar,M. Ghufran,Ahmad Arif Rezki,Habir Muhammad,Ahmad Nu
 bersih:list('Nafis,Aidil,M Syafie,Ridha Fahmi,M Haiqal,Rehan,Ziaul Nizam,M Zikri,Kanzie Febrilio,M Ridha,Alkhalifi Zikri,Afiful Haziq,Dayu Denata,M Nafil,Wijdan,Zikril Azizi,Haikal Fathir,Riki Amanda,M Zhafran,Alkhairi Sadid,M Rajafarhansyah,Syakir Afkar,Dhiaul Fata,M Iqlil,Zaqi Hidayat,Alam Tenar,Sultan Asyraf,M Radhi,Nabil,M Nafis Musbar,Rizki Aulia,Azkal Azkia,Hafid')}});
 const KEY='piket-v1',$=id=>document.getElementById(id);
 let S=init();try{const v=JSON.parse(localStorage.getItem(KEY));if(v&&v.m)S=v}catch(e){}
-const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){$('msg').textContent='Data tidak bisa disimpan di browser ini. Buat cadangan.'}};
+const save=()=>{kotor();try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){$('msg').textContent='Data tidak bisa disimpan di browser ini. Buat cadangan.'}};
 const iso=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
 const today=iso(new Date()),nice=s=>new Date(s+'T00:00').toLocaleDateString('id-ID',{weekday:'long',day:'numeric',month:'long',year:'numeric'});
 const esc=s=>String(s).replace(/[&<>"]/g,c=>'&#'+c.charCodeAt(0)+';');
@@ -120,6 +121,39 @@ save();draw()});
 /* Data santri MA: dimasukkan sekali, juga ke browser yang sudah punya data */
 const MA={1:["Afkar Aulia", "Afzalul Zikri", "Afzalul Alrasyi", "Farhan Ramadhan", "Hanif Azzahani", "Haikal Akbar", "Kaisal Kiram", "Khairul Hazwan", "Liwaul Hamdi", "Muhammad Irsyad", "Muhammad Saibil", "Muhammad Hasbi Wahyu", "Muhammad Azis", "M Albar Gabita", "Raja Baizarus Aman", "Rizalul Azkia", "Safir Mubaraq", "Safwandi", "Syifral Malasy", "Muhammad Fahril Ibnu Zikri"],
 2:["Alfin Assidiqi", "Arsal Azzaki", "Asyiy Syauqas Rahmatillah", "Azakar Mudaris", "Dhul Ifkar Yusuf", "Hafifuddin", "Khalis Afdi", "Khiar Tsaqif", "M. Bilal Fattan", "Miral Azizi", "Muhammad", "Muhammad Aidil (Juli)", "Muhammad Aldi Fitrah", "Muhammad Faizi", "Muhammad Farhan", "Muhammad Hafidh Akbar", "Muhammad Ikram", "Muhammad Syaidil", "Nauval", "Rafasya Adila", "Riski Muhammad Alif", "Saffaraz Jahvi", "Syeikh Sulthan", "Ulil Haqqi", "Waliyuddin", "Zulfikri", "M.Fadhil Ar-rafi", "M. Arfi Harahap", "Azraf"]};
-if(!S.ma){const off=new Set(S.m.pos.filter(x=>x.a).map(x=>x.n));S.m.pos=[1,2].flatMap(k=>MA[k].map(n=>({n,a:off.has(n),k})));shuffle(S.m.pos);S.ma=1;rebuildPos();save()}
+function migrasi(){if(!S.ma){const off=new Set(S.m.pos.filter(x=>x.a).map(x=>x.n));S.m.pos=[1,2].flatMap(k=>MA[k].map(n=>({n,a:off.has(n),k})));shuffle(S.m.pos);S.ma=1;rebuildPos();save()}}
 $('start').value=today;$('msg').onclick=()=>$('msg').textContent='';draw();tab('jadwal');
+/* Sinkronisasi dengan Google Spreadsheet */
+const API='https://script.google.com/macros/s/AKfycbxqlM3g6atyG-LpaWlqqBCV98lrJLkcefZStrM4-qQR1bFIbmtV-de-2uPU8KgcHtWm/exec';
+let sandi='',sibuk=false,ubah=0,meta={v:0,d:false};
+try{meta=JSON.parse(localStorage.getItem(KEY+'-meta'))||meta}catch(e){}
+const simpanMeta=()=>{try{localStorage.setItem(KEY+'-meta',JSON.stringify(meta))}catch(e){}};
+function kotor(){ubah++;meta.d=true;simpanMeta();setTimeout(kirim,0)}
+const panggil=async o=>(await fetch(API,{method:'POST',body:JSON.stringify({...o,sandi})})).json();
+const pakai=r=>{try{localStorage.setItem(KEY+'-sebelum',JSON.stringify(S))}catch(e){}S=r.data;meta={v:r.versi,d:false};simpanMeta();migrasi();$('undo').hidden=true;draw()};
+async function kirim(){if(!sandi||sibuk||!meta.d)return;sibuk=true;const u=ubah;
+try{const r=await panggil({aksi:'simpan',versi:meta.v,data:S});
+if(r.err==='bentrok'){pakai(r);$('msg').textContent='Data sudah diubah dari perangkat lain. Data terbaru dimuat, ulangi perubahan Anda.'}
+else if(r.err)keluar('Sandi ditolak. Masuk lagi.');
+else{meta.v=r.versi;meta.d=ubah!==u;simpanMeta()}}
+catch(e){$('msg').textContent='Belum terkirim ke spreadsheet. Akan dicoba lagi saat internet aktif.'}
+sibuk=false;if(meta.d&&ubah!==u)kirim()}
+async function muat(){if(sibuk)return;sibuk=true;const u=ubah;let lanjut=false;
+try{const r=await panggil({aksi:'ambil'});
+if(r.err){keluar(r.err==='tunggu'?'Terlalu banyak sandi salah. Coba lagi 10 menit lagi.':'Sandi salah.')}
+else{try{sessionStorage.setItem(KEY+'-sandi',sandi)}catch(e){}
+if(!r.data){meta={v:0,d:false};$('unggah').hidden=false;$('ket').textContent='Spreadsheet masih kosong. Tekan tombol unggah HANYA di perangkat yang datanya paling lengkap.'}
+else{document.body.classList.remove('kunci');if(ubah===u){if(meta.d&&meta.v===r.versi)lanjut=true;else if(meta.v!==r.versi||meta.d)pakai(r)}}}}
+catch(e){$('ket').textContent=$('msg').textContent='Tidak bisa terhubung. Periksa internet dan alamat Apps Script.'}
+sibuk=false;if(lanjut||ubah!==u)kirim()}
+function keluar(t){sandi='';try{sessionStorage.removeItem(KEY+'-sandi')}catch(e){}document.body.classList.add('kunci');$('unggah').hidden=true;$('ket').textContent=t||''}
+$('masuk').onclick=()=>{sandi=$('sandi').value;$('sandi').value='';$('ket').textContent='Memeriksa...';muat()};
+$('sandi').onkeydown=e=>{if(e.key==='Enter')$('masuk').onclick()};
+$('unggah').onclick=()=>{$('unggah').hidden=true;document.body.classList.remove('kunci');meta.v=0;kotor()};
+$('keluar').onclick=()=>keluar();
+addEventListener('online',kirim);
+document.addEventListener('visibilitychange',()=>{if(!document.hidden&&sandi&&!document.body.classList.contains('kunci'))muat()});
+try{sandi=sessionStorage.getItem(KEY+'-sandi')||''}catch(e){}
+migrasi();draw();
+if(sandi)muat();
 </script></body></html>
