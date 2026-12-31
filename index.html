@@ -115,7 +115,7 @@ else if(d.s)shuffle(S.m[d.s]);
 else if(b.id==='make'){let t=new Date(($('start').value||today)+'T00:00'),k=0;for(let i=0;i<Math.min(+$('days').value||1,60);i++){if(t.getDay()!==5&&!S.h.some(e=>e.d===iso(t))){add(iso(t));k++}t.setDate(t.getDate()+1)}$('msg').textContent=k+' hari piket ditambahkan. Jumat libur.'}
 else if(b.id==='wipe'){if(!sure(b))return;S.h=S.h.filter(e=>e.d<today);b.textContent='Hapus jadwal mulai hari ini'}
 else{const x=$('box');if(b.id==='exp')x.value=JSON.stringify(S);
-if(b.id==='txt')x.value=S.h.filter(e=>e.d>=today).map(e=>nice(e.d)+'\n'+Object.keys(G).map(g=>G[g][0]+': '+e.p[g].join(', ')).join('\n')).join('\n\n');
+if(b.id==='txt')x.value=S.h.filter(e=>e.d>=today).map(e=>nice(e.d)+'\n\n'+Object.keys(G).map(g=>G[g][0]+' :\n\n'+[...e.p[g]].sort((a,b)=>kl(g,a)-kl(g,b)).map((n,i)=>(i+1)+'. '+n+' ('+(g==='pos'?'Kelas '+(kl(g,n)||'?')+' MA':G[g][2])+')').join('\n')).join('\n\n')).join('\n\n--------------------\n\n');
 if(b.id==='imp'){try{const v=JSON.parse(x.value);if(!v.h||!v.m.pos||!v.m.wc||!v.m.bersih)throw 0;S=v;save();draw();$('msg').textContent='Data dipulihkan.'}catch(e){$('msg').textContent='Isi kotak bukan data cadangan yang benar.'}}else x.select();return}
 save();draw()});
 /* Data santri MA: dimasukkan sekali, juga ke browser yang sudah punya data */
