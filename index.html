@@ -56,16 +56,53 @@ header h1{padding:0 44px}
 .aksi{display:flex;flex:0 0 auto;scroll-snap-align:end}
 .aksi button{border:0;border-radius:0;color:#fff;font-weight:700;min-width:84px;max-width:120px}
 .aksi .a1{background:#4251b5}.aksi .a2{background:#9a6200}.aksi .a3{background:#b3261e}
+/* Gaya "hidup": hijau zamrud, emas, dan pola bintang delapan */
+:root{--bintang:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='48' height='48' fill='none' stroke='%23f2c14e' stroke-opacity='.28'%3E%3Cpath d='M14 14h20v20H14zM24 10l14 14-14 14-14-14z'/%3E%3C/svg%3E")}
+body{background:radial-gradient(90% 40% at 0 0,#1f9d6e26,transparent),radial-gradient(80% 40% at 100% 30%,#f2c14e24,transparent),var(--bg);background-attachment:fixed;min-height:100vh}
+header{background:var(--bintang),linear-gradient(135deg,#0b3d2e,#12795a 60%,#0f5f6e);border-radius:28px 28px 14px 14px;padding:26px 18px 22px;box-shadow:0 12px 28px -12px #0f4c3899}
+header h1{font-size:2.3rem;letter-spacing:.06em;text-shadow:0 3px 0 #0005}
+h2{display:flex;align-items:center;gap:10px}h2::after{content:"";flex:1;height:3px;border-radius:3px;background:linear-gradient(90deg,var(--gold),transparent)}
+button,.file{transition:transform .15s,filter .15s,box-shadow .2s}
+button:hover,.file:hover{filter:brightness(1.08)}button:active,.file:active{transform:scale(.94)}
+input,textarea,select{border-radius:12px}input:focus,textarea:focus{border-color:#12795a;box-shadow:0 0 0 4px #12795a33}
+.go{background:linear-gradient(135deg,#0f5b42,#178a64);border:0;border-radius:30px;padding:11px 20px;box-shadow:0 6px 14px -6px #0f4c38}
+.file{border-radius:30px}
+.box{border-radius:18px;box-shadow:0 8px 22px -16px #0f4c3899}
+.task{border:1px solid color-mix(in srgb,var(--c) 35%,transparent);border-radius:22px;background:linear-gradient(180deg,color-mix(in srgb,var(--c) 18%,var(--card)),var(--card) 65%);box-shadow:0 14px 26px -18px var(--c)}
+.task h3{font-size:1.35rem;padding-bottom:4px;border-bottom:2px dotted color-mix(in srgb,var(--c) 50%,transparent)}
+.who{background:var(--card);border-left:5px solid var(--c);border-radius:12px;padding:8px 10px}
+.who button{border-radius:20px;border-color:color-mix(in srgb,var(--c) 45%,transparent)}
+.day{border-left:6px solid var(--board)}.day>b{font-size:1.15rem}
+.g{background:color-mix(in srgb,var(--c) 10%,transparent);border-radius:10px;padding:6px 10px}
+details{border-radius:18px;box-shadow:0 10px 22px -18px var(--c)}summary{color:var(--c);font-size:1.15rem;padding:4px 0}
+#mem li{border-radius:10px}#mem li:nth-child(even) .isi{background:color-mix(in srgb,var(--c) 8%,transparent)}
+nav{backdrop-filter:blur(14px);background:color-mix(in srgb,var(--card) 82%,transparent);box-shadow:0 10px 30px -6px #0f4c3866}
+nav button[aria-selected=true]{background:linear-gradient(135deg,#f7d57a,#eeb233);box-shadow:0 4px 12px -4px #c98a00}
+#login h1{background:var(--bintang),linear-gradient(135deg,#0b3d2e,#12795a);color:#fff;padding:32px 10px;border-radius:28px;letter-spacing:.06em}
+/* Gerak hanya saat pindah tab atau membuka daftar */
+section:not([hidden]),details[open]>ul{animation:muncul .35s ease-out}
+@keyframes muncul{from{opacity:0;transform:translateY(8px)}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+.ik{width:24px;height:24px;flex:none;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+.file .ik{width:20px;height:20px;vertical-align:-4px;margin-right:8px}
+#tema{display:grid;place-items:center;border:1px solid #f2c14e88}
+.aksi{align-items:center;gap:6px;padding:0 6px}
+.aksi button,.aksi .a1,.aksi .a2,.aksi .a3{display:grid;place-items:center;width:44px;height:44px;min-width:0;padding:0;border:0;border-radius:50%;background:#12795a;color:#fff}
+/* Satu warna untuk semua jenis piket dan label kelas */
+:root:not(#_){--satu:#12795a;--pos:var(--satu);--wc:var(--satu);--bersih:var(--satu);--malam:var(--satu)}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]):not(#_){--satu:#5fd3a6}}
+:root[data-theme=dark]:not(#_){--satu:#5fd3a6}
+.task small,.who small,.isi small,summary{color:var(--satu)}
 </style>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js"></script></head><body class="kunci"><div id="login"><h1>PIKET DARSA</h1><input type="password" id="sandi" placeholder="Sandi pengurus" aria-label="Sandi pengurus"><button class="go" id="masuk">Masuk</button><button id="unggah" hidden>Unggah data perangkat ini</button><p id="ket" role="status"></p></div><main>
 <header><button id="tema" type="button"></button><h1>PIKET DARSA</h1><div>Lihat siapa yang piket, ganti yang berhalangan.</div></header>
-<nav><button data-tab="jadwal" aria-label="Jadwal"><span aria-hidden="true">📅</span><b>Jadwal</b></button><button data-tab="anggota" aria-label="Anggota"><span aria-hidden="true">👥</span><b>Anggota</b></button><button data-tab="data" aria-label="Bagikan"><span aria-hidden="true">💾</span><b>Bagikan</b></button></nav>
+<nav><button data-tab="jadwal" aria-label="Jadwal"><svg class='ik' viewBox='0 0 24 24' aria-hidden='true'><rect x='4' y='5' width='16' height='15' rx='3'/><path d='M4 10h16M8 3v4M16 3v4'/></svg><b>Jadwal</b></button><button data-tab="anggota" aria-label="Anggota"><svg class='ik' viewBox='0 0 24 24' aria-hidden='true'><circle cx='9' cy='8' r='3.5'/><path d='M3 20c0-4 2.5-6 6-6s6 2 6 6M16 5a3.5 3.5 0 010 6M18 14.5c2 .8 3 2.700 3 5.500'/></svg><b>Anggota</b></button><button data-tab="data" aria-label="Bagikan"><svg class='ik' viewBox='0 0 24 24' aria-hidden='true'><path d='M12 15V4M8 8l4-4 4 4M6 12H5v8h14v-8h-1'/></svg><b>Bagikan</b></button></nav>
 <section id="jadwal"><div id="now"></div>
-<h2>Buat jadwal</h2><div class="box row"><label>Mulai tanggal<br><input type="date" id="start"></label><label>Berapa hari<br><input type="number" id="days" value="7" min="1" max="60" style="width:80px"></label><label>Orang piket malam<br><input type="number" id="nm" min="2" max="3" style="width:80px"></label><button class="go" id="make">Buat jadwal</button></div>
+<h2>Buat jadwal</h2><div class="box row"><label>Mulai tanggal<br><input type="date" id="start"></label><label>Berapa hari<br><input type="number" id="days" value="7" min="1" max="60" style="width:80px"></label><button class="go" id="make">Buat jadwal</button></div>
 <h2>Hari berikutnya</h2><div id="sched"></div><div class="row"><button id="wipe">Hapus jadwal mulai hari ini</button></div></section>
-<section id="anggota" hidden><p>Geser nama ke kiri (atau ketuk), lalu tekan <b>Berhalangan</b> jika ada yang sakit atau pulang. Tekan <b>Sudah kembali</b> agar dia didahulukan.</p><button id="undo" hidden>Batalkan impor terakhir</button><div id="mem"></div></section>
+<section id="anggota" hidden><p>Geser nama ke kiri (atau ketuk), lalu tekan ikon <b>⊘</b> jika ada yang sakit atau pulang, atau ikon panah balik saat dia sudah kembali. Ikon panah dua arah mengubah kelas, ikon tempat sampah menghapus.</p><button id="undo" hidden>Batalkan impor terakhir</button><div id="mem"></div></section>
 <section id="data" hidden><p>Salin teks jadwal ke WhatsApp, atau simpan cadangan data untuk pindah perangkat.</p><div class="row"><button class="go" id="txt">Teks jadwal</button><button id="exp">Buat cadangan</button><button id="imp">Pulihkan cadangan</button><button id="keluar">Keluar</button></div><textarea id="box" rows="10" aria-label="Kotak salin dan cadangan"></textarea></section>
 <p id="msg" role="status"></p>
 </main><script>
@@ -96,8 +133,8 @@ const q=S.m[P(g)].map((x,i)=>({...x,i,r:c[x.n]||0})).filter(x=>!x.a&&!e.p[g].inc
 .sort((a,b)=>(ma?(a.k>1)-(b.k>1):0)||(Math.max(a.r,m(a)-1)-m(a))-(Math.max(b.r,m(b)-1)-m(b))||(a.r-m(a))-(b.r-m(b))||a.i-b.i);
 if(!q.length)break;e.p[g].push(q[0].n)}}
 function perbaikiPos(){S.h.filter(e=>e.d>=today).forEach(e=>{e.p.pos=e.p.pos.filter(n=>!jeda(n,e.d,'pos'));fill(e,'pos')})}
-function susun(f,gs){f.forEach(e=>gs.forEach(g=>e.p[g]=[]));f.forEach(e=>gs.forEach(g=>fill(e,g)))}
-function rapikan(){G.malam[1]=Math.min(Math.max(S.nm||2,2),3);const b=S.h.filter(e=>!e.p.malam);b.forEach(e=>e.p.malam=[]);const f=b.filter(e=>e.d>=today);f.forEach(e=>fill(e,'malam'));if(f.length)perbaikiPos()}
+function susun(f,gs){f.forEach(e=>gs.forEach(g=>{if(!(e.kunci&&g==='malam'))e.p[g]=[]}));f.forEach(e=>gs.forEach(g=>fill(e,g)))}
+function rapikan(){S.h.filter(e=>e.d>=today&&e.p.malam).forEach(e=>e.p.malam.splice(2));const b=S.h.filter(e=>!e.p.malam);b.forEach(e=>e.p.malam=[]);const f=b.filter(e=>e.d>=today);f.forEach(e=>fill(e,'malam'));if(f.length)perbaikiPos()}
 function rebuildPos(){susun(S.h.filter(e=>e.d>=today),['malam','pos'])}
 function add(d){const e={d,p:{malam:[],pos:[],wc:[],bersih:[]}};S.h.push(e);S.h.sort((a,b)=>a.d.localeCompare(b.d));for(const g in G)fill(e,g)}
 function toggle(g,n){const x=S.m[P(g)].find(m=>m.n===n),gs=P(g)==='pos'?['malam','pos']:[g];x.a=!x.a;
@@ -108,14 +145,16 @@ const tab=t=>{for(const k of ['jadwal','anggota','data']){$(k).hidden=k!==t;docu
 const col=g=>`style="--c:var(--${g})"`;
 const short=(e,g)=>e.p[g].length<G[g][1]?`<div><em>Kurang ${G[g][1]-e.p[g].length} orang</em></div>`:'';
 const who=(e,g)=>e.p[g].map(n=>`<div class="who"><span>${esc(n)}${P(g)==='pos'?` <small>kelas ${kl('pos',n)||'?'}</small>`:''}</span><button data-t="${g}" data-n="${esc(n)}">Berhalangan</button></div>`).join('')+short(e,g);
+const ik=d=>`<svg class="ik" viewBox="0 0 24 24" aria-hidden="true"><path d="${d}"/></svg>`,lbl=t=>`aria-label="${t}" title="${t}"`;
+const IK={kelas:'M4 8h14l-4-4M20 16H6l4 4',halang:'M12 3a9 9 0 100 18 9 9 0 100-18M6 6l12 12',kembali:'M9 7L4 12l5 5M4 12h11a5 5 0 000-10',hapus:'M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13M10 11v5M14 11v5',yakin:'M5 12l5 5L19 7'};
 function draw(){
-rapikan();$('nm').value=G.malam[1];
+rapikan();
 S.h=S.h.filter(e=>e.d<today||new Date(e.d+'T00:00').getDay()!==5);
 const t=S.h.find(e=>e.d===today);
 $('now').innerHTML=`<h2>Piket hari ini</h2><p>${nice(today)}</p>`+(t?`<div class="trio">${Object.keys(G).map(g=>`<div class="task" ${col(g)}><h3>${G[g][0]}</h3><small>${G[g][2]}</small>${who(t,g)}</div>`).join('')}</div>`:new Date().getDay()===5?'<div class="box"><b>Hari Jumat libur.</b> Tidak ada piket.</div>':'<div class="box">Belum ada jadwal hari ini. Tekan <b>Buat jadwal</b> di bawah.</div>')+(S.m.pos.length?'':'<div class="box warn">Anggota MA (Piket Pos & Malam) masih kosong. <button data-tab="anggota">Isi sekarang</button></div>');
 $('sched').innerHTML=S.h.filter(e=>e.d!==today).sort((a,b)=>(a.d<today)-(b.d<today)||(a.d<today?b.d.localeCompare(a.d):a.d.localeCompare(b.d))).map(e=>`<div class="box day"><b>${nice(e.d)}</b>${e.d<today?' <small>(sudah lewat)</small>':''}${Object.keys(G).map(g=>`<div class="g" ${col(g)}><b>${G[g][0]}:</b> ${e.p[g].map(esc).join(', ')}${short(e,g)}</div>`).join('')}</div>`).join('')||'<p>Belum ada.</p>';
 const open=[...document.querySelectorAll('details')].map(d=>d.open);
-$('mem').innerHTML=['pos','wc','bersih'].map((g,i)=>{const{c}=counts(g),cm=counts('malam').c;return`<details ${col(g)} ${open[i]||(!open.length&&g==='pos')?'open':''}><summary>${g==='pos'?'Piket Pos & Malam':G[g][0]}, ${G[g][2]} (${S.m[g].length} orang)</summary><ul>${S.m[g].map(x=>`<li><div class="isi"><i class="${x.a?'off':''}">${esc(x.n)}</i><small>${g==='pos'?(x.k?'Kelas '+x.k+' MA':'Belum ada kelas'):G[g][2]}<br>${g==='pos'?`${c[x.n]||0}× pos, ${cm[x.n]||0}× malam`:`${c[x.n]||0}× piket`}</small></div><div class="aksi">${g==='pos'?`<button class="a1" data-k="${esc(x.n)}">Ubah kelas</button>`:''}<button class="a2" data-t="${g}" data-n="${esc(x.n)}">${x.a?'Sudah kembali':'Berhalangan'}</button><button class="a3" data-x="${g}" data-n="${esc(x.n)}">Hapus</button></div></li>`).join('')}</ul>${g==='pos'?`<p>Nama baru (ketik atau impor) masuk ke: <select id="kls"><option value="1">Kelas 1 MA</option><option value="2" ${KLS===2?'selected':''}>Kelas 2 MA</option><option value="3" ${KLS===3?'selected':''}>Kelas 3 MA</option></select></p>`:''}<textarea id="new-${g}" rows="3" placeholder="Tambah nama, satu per baris"></textarea><label class="file">📄 Ambil nama dari PDF / Excel<input type="file" data-f="${g}" accept=".pdf,.xlsx,.xls,.csv" hidden></label><div class="row"><button class="go" data-a="${g}">Tambah anggota</button><button data-s="${g}">Acak urutan</button>${g==='pos'?'<button data-c="1">Hapus semua anggota MA</button>':''}</div></details>`}).join('')}
+$('mem').innerHTML=['pos','wc','bersih'].map((g,i)=>{const{c}=counts(g),cm=counts('malam').c;return`<details ${col(g)} ${open[i]||(!open.length&&g==='pos')?'open':''}><summary>${g==='pos'?'Piket Pos & Malam':G[g][0]}, ${G[g][2]} (${S.m[g].length} orang)</summary><ul>${S.m[g].map(x=>`<li><div class="isi"><i class="${x.a?'off':''}">${esc(x.n)}</i><small>${g==='pos'?(x.k?'Kelas '+x.k+' MA':'Belum ada kelas'):G[g][2]}<br>${g==='pos'?`${c[x.n]||0}× pos, ${cm[x.n]||0}× malam`:`${c[x.n]||0}× piket`}</small></div><div class="aksi">${g==='pos'?`<button class="a1" data-k="${esc(x.n)}" ${lbl('Ubah kelas')}>${ik(IK.kelas)}</button>`:''}<button class="a2" data-t="${g}" data-n="${esc(x.n)}" ${lbl(x.a?'Sudah kembali':'Berhalangan')}>${ik(x.a?IK.kembali:IK.halang)}</button><button class="a3" data-x="${g}" data-n="${esc(x.n)}" ${lbl('Hapus')}>${ik(IK.hapus)}</button></div></li>`).join('')}</ul>${g==='pos'?`<p>Nama baru (ketik atau impor) masuk ke: <select id="kls"><option value="1">Kelas 1 MA</option><option value="2" ${KLS===2?'selected':''}>Kelas 2 MA</option><option value="3" ${KLS===3?'selected':''}>Kelas 3 MA</option></select></p>`:''}<textarea id="new-${g}" rows="3" placeholder="Tambah nama, satu per baris"></textarea><label class="file"><svg class='ik' viewBox='0 0 24 24' aria-hidden='true'><path d='M6 3h8l4 4v14H6zM14 3v4h4M9 13h6M9 17h6'/></svg>Ambil nama dari PDF / Excel<input type="file" data-f="${g}" accept=".pdf,.xlsx,.xls,.csv" hidden></label><div class="row"><button class="go" data-a="${g}">Tambah anggota</button><button data-s="${g}">Acak urutan</button>${g==='pos'?'<button data-c="1">Hapus semua anggota MA</button>':''}</div></details>`}).join('')}
 /* Impor nama dari PDF atau Excel */
 const SKIP=/^(no|nomor|nama|kelas|daftar|piket|santri|anggota|jumlah|total|keterangan|ket|alamat|jenis|laki|perempuan|l|p|mts|ma|pondok|pesantren|dayah|tahun|hari|tanggal|jadwal|halaman|mengetahui|pimpinan|wali kelas)(\s|$)/i;
 function names(rows){let cols=[],start=0;rows.some((r,i)=>{r.forEach((v,j)=>{if(/^\s*nama(\s+(lengkap|santri|siswa|anggota))?\s*$/i.test(v))cols.push(j)});start=i+1;return cols.length});
@@ -137,7 +176,7 @@ $('msg').textContent=added.length?added.length+' nama ditambahkan ke '+G[g][0]+'
 catch(e){$('msg').textContent='File tidak bisa dibaca. Pastikan PDF atau Excel yang benar dan internet aktif.'}inp.value=''});
 $('undo').onclick=()=>{S.m[last.g]=S.m[last.g].filter(m=>!last.added.includes(m.n));$('undo').hidden=true;if(last.g==='pos')rebuildPos();save();draw();$('msg').textContent='Impor dibatalkan.'};
 const shuffle=a=>{for(let i=a.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]]}};
-let armed;const sure=b=>{if(armed===b){armed=null;return true}armed=b;b.textContent='Tekan lagi untuk hapus';return false};
+let armed;const sure=b=>{if(armed===b){armed=null;return true}armed=b;if(b.classList.contains('a3')){b.innerHTML=ik(IK.yakin);$('msg').textContent='Tekan centang untuk menghapus '+b.dataset.n+'.'}else b.textContent='Tekan lagi untuk hapus';return false};
 document.addEventListener('click',ev=>{const b=ev.target.closest('button');if(!b)return;const d=b.dataset;
 if(d.tab)return tab(d.tab);
 if(d.k){const x=S.m.pos.find(m=>m.n===d.k);x.k=(x.k||0)%3+1;rebuildPos();save();return draw()}
@@ -155,8 +194,15 @@ save();draw()});
 /* Data santri MA: dimasukkan sekali, juga ke browser yang sudah punya data */
 const MA={1:["Afkar Aulia", "Afzalul Zikri", "Afzalul Alrasyi", "Farhan Ramadhan", "Hanif Azzahani", "Haikal Akbar", "Kaisal Kiram", "Khairul Hazwan", "Liwaul Hamdi", "Muhammad Irsyad", "Muhammad Saibil", "Muhammad Hasbi Wahyu", "Muhammad Azis", "M Albar Gabita", "Raja Baizarus Aman", "Rizalul Azkia", "Safir Mubaraq", "Safwandi", "Syifral Malasy", "Muhammad Fahril Ibnu Zikri"],
 2:["Alfin Assidiqi", "Arsal Azzaki", "Asyiy Syauqas Rahmatillah", "Azakar Mudaris", "Dhul Ifkar Yusuf", "Hafifuddin", "Khalis Afdi", "Khiar Tsaqif", "M. Bilal Fattan", "Miral Azizi", "Muhammad", "Muhammad Aidil (Juli)", "Muhammad Aldi Fitrah", "Muhammad Faizi", "Muhammad Farhan", "Muhammad Hafidh Akbar", "Muhammad Ikram", "Muhammad Syaidil", "Nauval", "Rafasya Adila", "Riski Muhammad Alif", "Saffaraz Jahvi", "Syeikh Sulthan", "Ulil Haqqi", "Waliyuddin", "Zulfikri", "M.Fadhil Ar-rafi", "M. Arfi Harahap", "Azraf"]};
-function migrasi(){rapikan();if(S.ma&&S.aturan!==2){S.aturan=2;rebuildPos();save()}if(!S.ma){const off=new Set(S.m.pos.filter(x=>x.a).map(x=>x.n));S.m.pos=[1,2].flatMap(k=>MA[k].map(n=>({n,a:off.has(n),k})));shuffle(S.m.pos);S.ma=1;S.aturan=2;rebuildPos();save()}}
-$('nm').onchange=()=>{S.nm=Math.min(Math.max(+$('nm').value||2,2),3);G.malam[1]=S.nm;susun(S.h.filter(e=>e.d>=today),['malam','pos']);save();draw()};
+/* Catat piket malam 2 Januari 2027: M Zaidan & Zaki Haidar (kelas 3 MA), sekali saja */
+function tandai(){if(S.tandai)return;const D='2027-01-02';
+const cari=k=>S.m.pos.find(x=>x.k===3&&x.n.toLowerCase().replace(/[^a-z]/g,'').includes(k));
+const a=cari('zaidan'),b=cari('haidar');if(!a||!b)return;
+if(!S.h.some(e=>e.d===D))add(D);const e=S.h.find(e=>e.d===D),N=[a.n,b.n];
+e.p.malam=N;e.kunci=true;S.tandai=1;
+e.p.pos=e.p.pos.filter(n=>!N.includes(n));fill(e,'pos');
+susun(S.h.filter(x=>x.d>=today&&x.d!==D),['malam','pos']);save()}
+function migrasi(){rapikan();if(S.ma&&S.aturan!==2){S.aturan=2;rebuildPos();save()}if(!S.ma){const off=new Set(S.m.pos.filter(x=>x.a).map(x=>x.n));S.m.pos=[1,2].flatMap(k=>MA[k].map(n=>({n,a:off.has(n),k})));shuffle(S.m.pos);S.ma=1;S.aturan=2;rebuildPos();save()}tandai()}
 $('start').value=today;$('msg').onclick=()=>$('msg').textContent='';draw();tab('jadwal');
 /* Sinkronisasi dengan Google Spreadsheet */
 const API='https://script.google.com/macros/s/AKfycbxqlM3g6atyG-LpaWlqqBCV98lrJLkcefZStrM4-qQR1bFIbmtV-de-2uPU8KgcHtWm/exec';
@@ -194,7 +240,7 @@ if(sandi)muat();
 /* Tema: tersimpan di perangkat ini */
 const akar=document.documentElement,gelapSistem=matchMedia('(prefers-color-scheme: dark)');
 const gelap=()=>akar.dataset.theme?akar.dataset.theme==='dark':gelapSistem.matches;
-const ikonTema=()=>{$('tema').textContent=gelap()?'☀️':'🌙';$('tema').setAttribute('aria-label',gelap()?'Ganti ke mode terang':'Ganti ke mode gelap')};
+const ikonTema=()=>{$('tema').innerHTML=gelap()?"<svg class='ik' viewBox='0 0 24 24' aria-hidden='true'><circle cx='12' cy='12' r='4'/><path d='M12 2v2M12 20v2M2 12h2M20 12h2M5 5l1.500 1.500M17.500 17.500L19 19M19 5l-1.500 1.500M6.500 17.500L5 19'/></svg>":"<svg class='ik' viewBox='0 0 24 24' aria-hidden='true'><path d='M20 14.500A8.500 8.500 0 019.500 4a8.500 8.500 0 1010.500 10.500z'/></svg>";$('tema').setAttribute('aria-label',gelap()?'Ganti ke mode terang':'Ganti ke mode gelap')};
 try{const t=localStorage.getItem('piket-tema');if(t)akar.dataset.theme=t}catch(e){}
 ikonTema();gelapSistem.addEventListener('change',ikonTema);
 $('tema').onclick=ev=>{ev.stopPropagation();const baru=gelap()?'light':'dark';
