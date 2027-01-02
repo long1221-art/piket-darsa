@@ -100,7 +100,7 @@ section:not([hidden]),details[open]>ul{animation:muncul .35s ease-out}
 <header><button id="tema" type="button"></button><h1>PIKET DARSA</h1><div>Lihat siapa yang piket, ganti yang berhalangan.</div></header>
 <nav><button data-tab="jadwal" aria-label="Jadwal"><svg class='ik' viewBox='0 0 24 24' aria-hidden='true'><rect x='4' y='5' width='16' height='15' rx='3'/><path d='M4 10h16M8 3v4M16 3v4'/></svg><b>Jadwal</b></button><button data-tab="anggota" aria-label="Anggota"><svg class='ik' viewBox='0 0 24 24' aria-hidden='true'><circle cx='9' cy='8' r='3.5'/><path d='M3 20c0-4 2.5-6 6-6s6 2 6 6M16 5a3.5 3.5 0 010 6M18 14.5c2 .8 3 2.700 3 5.500'/></svg><b>Anggota</b></button><button data-tab="data" aria-label="Bagikan"><svg class='ik' viewBox='0 0 24 24' aria-hidden='true'><path d='M12 15V4M8 8l4-4 4 4M6 12H5v8h14v-8h-1'/></svg><b>Bagikan</b></button></nav>
 <section id="jadwal"><div id="now"></div>
-<h2>Buat jadwal</h2><div class="box row"><label>Mulai tanggal<br><input type="date" id="start"></label><label>Berapa hari<br><input type="number" id="days" value="7" min="1" max="60" style="width:80px"></label><button class="go" id="make">Buat jadwal</button></div>
+<h2>Tandai sudah piket</h2><div class="box row"><label>Tanggal<br><input type="date" id="cd"></label><label>Jenis<br><select id="cg"><option value="malam">Piket Malam</option><option value="pos">Piket Pos</option><option value="wc">Piket WC</option><option value="bersih">Kebersihan</option></select></label><label>Nama<br><input id="cn" list="dn" autocomplete="off" placeholder="Ketik nama"><datalist id="dn"></datalist></label><button class="go" id="catat">Tandai sudah piket</button><button id="batal">Batalkan tanda</button></div><h2>Buat jadwal</h2><div class="box row"><label>Mulai tanggal<br><input type="date" id="start"></label><label>Berapa hari<br><input type="number" id="days" value="7" min="1" max="60" style="width:80px"></label><button class="go" id="make">Buat jadwal</button></div>
 <h2>Hari berikutnya</h2><div id="sched"></div><div class="row"><button id="wipe">Hapus jadwal mulai hari ini</button></div></section>
 <section id="anggota" hidden><p>Geser nama ke kiri (atau ketuk), lalu tekan ikon <b>⊘</b> jika ada yang sakit atau pulang, atau ikon panah balik saat dia sudah kembali. Ikon panah dua arah mengubah kelas, ikon tempat sampah menghapus.</p><button id="undo" hidden>Batalkan impor terakhir</button><div id="mem"></div></section>
 <section id="data" hidden><p>Salin teks jadwal ke WhatsApp, atau simpan cadangan data untuk pindah perangkat.</p><div class="row"><button class="go" id="txt">Teks jadwal</button><button id="exp">Buat cadangan</button><button id="imp">Pulihkan cadangan</button><button id="keluar">Keluar</button></div><textarea id="box" rows="10" aria-label="Kotak salin dan cadangan"></textarea></section>
@@ -133,7 +133,7 @@ const q=S.m[P(g)].map((x,i)=>({...x,i,r:c[x.n]||0})).filter(x=>!x.a&&!e.p[g].inc
 .sort((a,b)=>(ma?(a.k>1)-(b.k>1):0)||(Math.max(a.r,m(a)-1)-m(a))-(Math.max(b.r,m(b)-1)-m(b))||(a.r-m(a))-(b.r-m(b))||a.i-b.i);
 if(!q.length)break;e.p[g].push(q[0].n)}}
 function perbaikiPos(){S.h.filter(e=>e.d>=today).forEach(e=>{e.p.pos=e.p.pos.filter(n=>!jeda(n,e.d,'pos'));fill(e,'pos')})}
-function susun(f,gs){f.forEach(e=>gs.forEach(g=>{if(!(e.kunci&&g==='malam'))e.p[g]=[]}));f.forEach(e=>gs.forEach(g=>fill(e,g)))}
+function susun(f,gs){f.forEach(e=>gs.forEach(g=>{if(!(e.kunci&&g==='malam'))e.p[g]=((e.man&&e.man[g])||[]).filter(n=>ada(g,n))}));f.forEach(e=>gs.forEach(g=>fill(e,g)))}
 function rapikan(){S.h.filter(e=>e.d>=today&&e.p.malam).forEach(e=>e.p.malam.splice(2));const b=S.h.filter(e=>!e.p.malam);b.forEach(e=>e.p.malam=[]);const f=b.filter(e=>e.d>=today);f.forEach(e=>fill(e,'malam'));if(f.length)perbaikiPos()}
 function rebuildPos(){susun(S.h.filter(e=>e.d>=today),['malam','pos'])}
 function add(d){const e={d,p:{malam:[],pos:[],wc:[],bersih:[]}};S.h.push(e);S.h.sort((a,b)=>a.d.localeCompare(b.d));for(const g in G)fill(e,g)}
@@ -148,7 +148,7 @@ const who=(e,g)=>e.p[g].map(n=>`<div class="who"><span>${esc(n)}${P(g)==='pos'?`
 const ik=d=>`<svg class="ik" viewBox="0 0 24 24" aria-hidden="true"><path d="${d}"/></svg>`,lbl=t=>`aria-label="${t}" title="${t}"`;
 const IK={kelas:'M4 8h14l-4-4M20 16H6l4 4',halang:'M12 3a9 9 0 100 18 9 9 0 100-18M6 6l12 12',kembali:'M9 7L4 12l5 5M4 12h11a5 5 0 000-10',hapus:'M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13M10 11v5M14 11v5',yakin:'M5 12l5 5L19 7'};
 function draw(){
-rapikan();tandai();
+rapikan();isiNama();
 S.h=S.h.filter(e=>e.d<today||new Date(e.d+'T00:00').getDay()!==5);
 const t=S.h.find(e=>e.d===today);
 $('now').innerHTML=`<h2>Piket hari ini</h2><p>${nice(today)}</p>`+(t?`<div class="trio">${Object.keys(G).map(g=>`<div class="task" ${col(g)}><h3>${G[g][0]}</h3><small>${G[g][2]}</small>${who(t,g)}</div>`).join('')}</div>`:new Date().getDay()===5?'<div class="box"><b>Hari Jumat libur.</b> Tidak ada piket.</div>':'<div class="box">Belum ada jadwal hari ini. Tekan <b>Buat jadwal</b> di bawah.</div>')+(S.m.pos.length?'':'<div class="box warn">Anggota MA (Piket Pos & Malam) masih kosong. <button data-tab="anggota">Isi sekarang</button></div>');
@@ -185,6 +185,7 @@ if(d.c){if(!sure(b))return;S.m.pos=[];rebuildPos();$('undo').hidden=true;$('msg'
 else if(d.x){if(!sure(b))return;S.m[d.x]=S.m[d.x].filter(m=>m.n!==d.n);if(d.x==='pos')rebuildPos()}
 else if(d.a){const have=new Set(S.m[d.a].map(m=>m.n));const nw=$('new-'+d.a).value.split('\n').map(s=>s.trim()).filter(n=>n&&!have.has(n));[...new Set(nw)].forEach(n=>S.m[d.a].push(d.a==='pos'?{n,a:false,k:KLS}:{n,a:false}));if(d.a==='pos'){shuffle(S.m.pos);rebuildPos()}$('new-'+d.a).value=''}
 else if(d.s)shuffle(S.m[d.s]);
+else if(b.id==='catat'||b.id==='batal')catat(b.id==='batal');
 else if(b.id==='make'){let t=new Date(($('start').value||today)+'T00:00'),k=0;for(let i=0;i<Math.min(+$('days').value||1,60);i++){if(t.getDay()!==5&&!S.h.some(e=>e.d===iso(t))){add(iso(t));k++}t.setDate(t.getDate()+1)}perbaikiPos();$('msg').textContent=k+' hari piket ditambahkan. Jumat libur.'}
 else if(b.id==='wipe'){if(!sure(b))return;S.h=S.h.filter(e=>e.d<today);b.textContent='Hapus jadwal mulai hari ini'}
 else{const x=$('box');if(b.id==='exp')x.value=JSON.stringify(S);
@@ -194,19 +195,28 @@ save();draw()});
 /* Data santri MA: dimasukkan sekali, juga ke browser yang sudah punya data */
 const MA={1:["Afkar Aulia", "Afzalul Zikri", "Afzalul Alrasyi", "Farhan Ramadhan", "Hanif Azzahani", "Haikal Akbar", "Kaisal Kiram", "Khairul Hazwan", "Liwaul Hamdi", "Muhammad Irsyad", "Muhammad Saibil", "Muhammad Hasbi Wahyu", "Muhammad Azis", "M Albar Gabita", "Raja Baizarus Aman", "Rizalul Azkia", "Safir Mubaraq", "Safwandi", "Syifral Malasy", "Muhammad Fahril Ibnu Zikri"],
 2:["Alfin Assidiqi", "Arsal Azzaki", "Asyiy Syauqas Rahmatillah", "Azakar Mudaris", "Dhul Ifkar Yusuf", "Hafifuddin", "Khalis Afdi", "Khiar Tsaqif", "M. Bilal Fattan", "Miral Azizi", "Muhammad", "Muhammad Aidil (Juli)", "Muhammad Aldi Fitrah", "Muhammad Faizi", "Muhammad Farhan", "Muhammad Hafidh Akbar", "Muhammad Ikram", "Muhammad Syaidil", "Nauval", "Rafasya Adila", "Riski Muhammad Alif", "Saffaraz Jahvi", "Syeikh Sulthan", "Ulil Haqqi", "Waliyuddin", "Zulfikri", "M.Fadhil Ar-rafi", "M. Arfi Harahap", "Azraf"]};
-/* Piket malam 2 Januari 2027: M Zaidan & Zaki Haidar (kelas 3 MA). Dipasang ulang jika hilang. */
-function tandai(){const D='2027-01-02';if(!S.ma||(today>D&&S.tandai))return;
-const N=[['zaidan','M Zaidan'],['haidar','Zaki Haidar']].map(([k,nama])=>{
-const ada=S.m.pos.filter(x=>x.n.toLowerCase().replace(/[^a-z]/g,'').includes(k));
-let x=ada.find(m=>m.k===3)||ada[0];if(!x){x={n:nama,a:false,k:3};S.m.pos.push(x)}x.k=3;return x});
-if(N.some(x=>x.a))return;const n=N.map(x=>x.n);let e=S.h.find(e=>e.d===D);
-if(e&&e.kunci&&n.every(v=>e.p.malam.includes(v)))return;
-if(!e){add(D);e=S.h.find(e=>e.d===D)}
-e.p.malam=n;e.kunci=true;S.tandai=1;
-e.p.pos=e.p.pos.filter(v=>!n.includes(v));fill(e,'pos');
-susun(S.h.filter(x=>x.d>=today&&x.d!==D),['malam','pos']);setTimeout(save,0)}
+/* Catat manual: nama yang ditandai tidak ikut diacak ulang */
+const ada=(g,n)=>{const x=S.m[P(g)].find(m=>m.n===n);return x&&!x.a?x:null};
+function isiNama(){$('dn').innerHTML=S.m[P($('cg').value||'malam')].map(x=>`<option value="${esc(x.n)}">`).join('')}
+function catat(batal){const D=$('cd').value,g=$('cg').value,cari=$('cn').value.trim().toLowerCase(),info=t=>$('msg').textContent=t;
+const x=S.m[P(g)].find(m=>m.n.toLowerCase()===cari);
+if(!D||!x)return info('Pilih tanggal dan nama yang ada di daftar. Nama baru ditambahkan dulu di tab Anggota.');
+if(new Date(D+'T00:00').getDay()===5)return info('Jumat libur.');
+let e=S.h.find(e=>e.d===D);const man=(e&&e.man&&e.man[g])||[];
+if(batal&&!man.includes(x.n))return info(x.n+' tidak punya tanda manual di tanggal itu.');
+if(!batal&&man.includes(x.n))return info(x.n+' sudah ditandai.');
+if(!batal&&man.length>=G[g][1])return info('Sudah penuh. Batalkan salah satu tanda dulu.');
+if(!e){if(D>=today){add(D);e=S.h.find(e=>e.d===D)}else{e={d:D,p:{malam:[],pos:[],wc:[],bersih:[]}};S.h.push(e);S.h.sort((a,b)=>a.d.localeCompare(b.d))}}
+const baru=batal?man.filter(n=>n!==x.n):[...man,x.n],lama=e.p[g].filter(n=>n!==x.n&&!baru.includes(n));
+e.man={...e.man,[g]:baru};delete e.kunci;e.p[g]=[...baru];
+const o=g==='malam'?'pos':g==='pos'?'malam':null;
+if(!batal&&o&&e.p[o].includes(x.n)){e.p[o]=e.p[o].filter(n=>n!==x.n);if(D>=today)fill(e,o)}
+for(const n of lama){const m=ada(g,n);if(e.p[g].length<G[g][1]&&m&&(!o||cocok(e,g,m)))e.p[g].push(n)}
+if(D>=today)fill(e,g);
+susun(S.h.filter(h=>h.d>=today&&h.d!==D),o?['malam','pos']:[g]);
+$('cn').value='';info(batal?'Tanda '+x.n+' dibatalkan.':x.n+' ditandai sudah '+G[g][0]+', '+nice(D)+'.')}
 function migrasi(){rapikan();if(S.ma&&S.aturan!==2){S.aturan=2;rebuildPos();save()}if(!S.ma){const off=new Set(S.m.pos.filter(x=>x.a).map(x=>x.n));S.m.pos=[1,2].flatMap(k=>MA[k].map(n=>({n,a:off.has(n),k})));shuffle(S.m.pos);S.ma=1;S.aturan=2;rebuildPos();save()}}
-$('start').value=today;$('msg').onclick=()=>$('msg').textContent='';draw();tab('jadwal');
+$('start').value=today;$('cd').value=today;$('cg').onchange=isiNama;$('msg').onclick=()=>$('msg').textContent='';draw();tab('jadwal');
 /* Sinkronisasi dengan Google Spreadsheet */
 const API='https://script.google.com/macros/s/AKfycbxqlM3g6atyG-LpaWlqqBCV98lrJLkcefZStrM4-qQR1bFIbmtV-de-2uPU8KgcHtWm/exec';
 let sandi='',sibuk=false,ubah=0,meta={v:0,d:false};
