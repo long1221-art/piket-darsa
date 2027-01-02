@@ -148,7 +148,7 @@ const who=(e,g)=>e.p[g].map(n=>`<div class="who"><span>${esc(n)}${P(g)==='pos'?`
 const ik=d=>`<svg class="ik" viewBox="0 0 24 24" aria-hidden="true"><path d="${d}"/></svg>`,lbl=t=>`aria-label="${t}" title="${t}"`;
 const IK={kelas:'M4 8h14l-4-4M20 16H6l4 4',halang:'M12 3a9 9 0 100 18 9 9 0 100-18M6 6l12 12',kembali:'M9 7L4 12l5 5M4 12h11a5 5 0 000-10',hapus:'M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13M10 11v5M14 11v5',yakin:'M5 12l5 5L19 7'};
 function draw(){
-rapikan();
+rapikan();tandai();
 S.h=S.h.filter(e=>e.d<today||new Date(e.d+'T00:00').getDay()!==5);
 const t=S.h.find(e=>e.d===today);
 $('now').innerHTML=`<h2>Piket hari ini</h2><p>${nice(today)}</p>`+(t?`<div class="trio">${Object.keys(G).map(g=>`<div class="task" ${col(g)}><h3>${G[g][0]}</h3><small>${G[g][2]}</small>${who(t,g)}</div>`).join('')}</div>`:new Date().getDay()===5?'<div class="box"><b>Hari Jumat libur.</b> Tidak ada piket.</div>':'<div class="box">Belum ada jadwal hari ini. Tekan <b>Buat jadwal</b> di bawah.</div>')+(S.m.pos.length?'':'<div class="box warn">Anggota MA (Piket Pos & Malam) masih kosong. <button data-tab="anggota">Isi sekarang</button></div>');
@@ -194,15 +194,18 @@ save();draw()});
 /* Data santri MA: dimasukkan sekali, juga ke browser yang sudah punya data */
 const MA={1:["Afkar Aulia", "Afzalul Zikri", "Afzalul Alrasyi", "Farhan Ramadhan", "Hanif Azzahani", "Haikal Akbar", "Kaisal Kiram", "Khairul Hazwan", "Liwaul Hamdi", "Muhammad Irsyad", "Muhammad Saibil", "Muhammad Hasbi Wahyu", "Muhammad Azis", "M Albar Gabita", "Raja Baizarus Aman", "Rizalul Azkia", "Safir Mubaraq", "Safwandi", "Syifral Malasy", "Muhammad Fahril Ibnu Zikri"],
 2:["Alfin Assidiqi", "Arsal Azzaki", "Asyiy Syauqas Rahmatillah", "Azakar Mudaris", "Dhul Ifkar Yusuf", "Hafifuddin", "Khalis Afdi", "Khiar Tsaqif", "M. Bilal Fattan", "Miral Azizi", "Muhammad", "Muhammad Aidil (Juli)", "Muhammad Aldi Fitrah", "Muhammad Faizi", "Muhammad Farhan", "Muhammad Hafidh Akbar", "Muhammad Ikram", "Muhammad Syaidil", "Nauval", "Rafasya Adila", "Riski Muhammad Alif", "Saffaraz Jahvi", "Syeikh Sulthan", "Ulil Haqqi", "Waliyuddin", "Zulfikri", "M.Fadhil Ar-rafi", "M. Arfi Harahap", "Azraf"]};
-/* Catat piket malam 2 Januari 2027: M Zaidan & Zaki Haidar (kelas 3 MA), sekali saja */
-function tandai(){if(S.tandai)return;const D='2027-01-02';
-const cari=k=>S.m.pos.find(x=>x.k===3&&x.n.toLowerCase().replace(/[^a-z]/g,'').includes(k));
-const a=cari('zaidan'),b=cari('haidar');if(!a||!b)return;
-if(!S.h.some(e=>e.d===D))add(D);const e=S.h.find(e=>e.d===D),N=[a.n,b.n];
-e.p.malam=N;e.kunci=true;S.tandai=1;
-e.p.pos=e.p.pos.filter(n=>!N.includes(n));fill(e,'pos');
+/* Piket malam 2 Januari 2027: M Zaidan & Zaki Haidar (kelas 3 MA). Dipasang ulang jika hilang. */
+function tandai(){const D='2027-01-02';if(!S.ma||(today>D&&S.tandai))return;
+const N=[['zaidan','M Zaidan'],['haidar','Zaki Haidar']].map(([k,nama])=>{
+const ada=S.m.pos.filter(x=>x.n.toLowerCase().replace(/[^a-z]/g,'').includes(k));
+let x=ada.find(m=>m.k===3)||ada[0];if(!x){x={n:nama,a:false,k:3};S.m.pos.push(x)}x.k=3;return x});
+if(N.some(x=>x.a))return;const n=N.map(x=>x.n);let e=S.h.find(e=>e.d===D);
+if(e&&e.kunci&&n.every(v=>e.p.malam.includes(v)))return;
+if(!e){add(D);e=S.h.find(e=>e.d===D)}
+e.p.malam=n;e.kunci=true;S.tandai=1;
+e.p.pos=e.p.pos.filter(v=>!n.includes(v));fill(e,'pos');
 susun(S.h.filter(x=>x.d>=today&&x.d!==D),['malam','pos']);save()}
-function migrasi(){rapikan();if(S.ma&&S.aturan!==2){S.aturan=2;rebuildPos();save()}if(!S.ma){const off=new Set(S.m.pos.filter(x=>x.a).map(x=>x.n));S.m.pos=[1,2].flatMap(k=>MA[k].map(n=>({n,a:off.has(n),k})));shuffle(S.m.pos);S.ma=1;S.aturan=2;rebuildPos();save()}tandai()}
+function migrasi(){rapikan();if(S.ma&&S.aturan!==2){S.aturan=2;rebuildPos();save()}if(!S.ma){const off=new Set(S.m.pos.filter(x=>x.a).map(x=>x.n));S.m.pos=[1,2].flatMap(k=>MA[k].map(n=>({n,a:off.has(n),k})));shuffle(S.m.pos);S.ma=1;S.aturan=2;rebuildPos();save()}}
 $('start').value=today;$('msg').onclick=()=>$('msg').textContent='';draw();tab('jadwal');
 /* Sinkronisasi dengan Google Spreadsheet */
 const API='https://script.google.com/macros/s/AKfycbxqlM3g6atyG-LpaWlqqBCV98lrJLkcefZStrM4-qQR1bFIbmtV-de-2uPU8KgcHtWm/exec';
